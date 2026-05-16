@@ -18,7 +18,7 @@ def get_db() -> Generator:
 
 def init_app_tables() -> None:
     """Add app_users table to the existing DB and seed a default admin."""
-    from webapp.auth import hash_password
+    from webapp.auth import hash_password, verify_password
 
     conn = sqlite3.connect(str(DB_PATH))
     conn.execute("PRAGMA foreign_keys=ON")
@@ -37,14 +37,23 @@ def init_app_tables() -> None:
     """)
     conn.commit()
 
-    count = conn.execute("SELECT COUNT(*) FROM app_users").fetchone()[0]
-    if count == 0:
+    row = conn.execute(
+        "SELECT id, hashed_password FROM app_users WHERE username='admin'"
+    ).fetchone()
+    if row is None:
         conn.execute(
             "INSERT INTO app_users (username, email, hashed_password, role) VALUES (?,?,?,'admin')",
             ("admin", "admin@electricity.local", hash_password("admin123")),
         )
         conn.commit()
         print("Default admin created  —  username: admin  |  password: admin123")
+    elif not verify_password("admin123", row[1]):
+        conn.execute(
+            "UPDATE app_users SET hashed_password=?, updated_at=datetime('now','utc') WHERE id=?",
+            (hash_password("admin123"), row[0]),
+        )
+        conn.commit()
+        print("Default admin password re-synced to admin123")
 
     conn.close()
 
@@ -202,7 +211,7 @@ def get_dashboard_data(conn: sqlite3.Connection) -> dict:
     """).fetchone()[0]
 
     peak_row = conn.execute("""
-        SELECT u.display_name, ROUND(r.power_kw, 4) AS power_kw
+        SELECT u.display_name AS name, ROUND(r.power_kw, 4) AS power_kw
         FROM electricity_readings r
         JOIN users u ON u.user_id = r.user_id
         WHERE r.reading_id IN (
