@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>EnergyTrack API Reference</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+  <style>
+    :root {
+      --sidebar-w: 280px;
+      --sidebar-bg: #0f172a;
+      --accent: #3b82f6;
+      --green: #10b981; --blue: #3b82f6;
+      --amber: #f59e0b; --red: #ef4444; --purple: #8b5cf6;
+      --border: #e2e8f0; --bg: #f8fafc;
+      --text: #1e293b; --muted: #64748b;
+      --card: #ffffff;
+      --code-bg: #161b22;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* ── Top header bar ────────────────────────────────── */
+    #doc-header {
+      background: var(--sidebar-bg); color: white;
+      padding: 0 1.5rem;
+      height: 58px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 200;
+      border-bottom: 1px solid #1e293b;
+    }
+    .doc-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; }
+    .doc-brand i { color: var(--accent); font-size: 1.2rem; }
+    .doc-brand .version { font-size: 0.72rem; background: rgba(59,130,246,0.25); color: #93c5fd; padding: 2px 8px; border-radius: 99px; font-weight: 600; margin-left: 6px; }
+    .header-links { display: flex; gap: 0.5rem; }
+    .header-links a { color: #94a3b8; text-decoration: none; font-size: 0.83rem; padding: 0.35rem 0.75rem; border-radius: 6px; border: 1px solid #334155; transition: all 0.15s; display: flex; align-items: center; gap: 6px; }
+    .header-links a:hover { background: #1e293b; color: white; }
+
+    /* ── Layout ────────────────────────────────────────── */
+    #doc-layout { display: flex; flex: 1; }
+
+    /* ── Sidebar ───────────────────────────────────────── */
+    #doc-sidebar {
+      width: var(--sidebar-w);
+      background: white;
+      border-right: 1px solid var(--border);
+      position: sticky; top: 58px;
+      height: calc(100vh - 58px);
+      overflow-y: auto; overflow-x: hidden;
+      flex-shrink: 0;
+    }
+    #doc-sidebar::-webkit-scrollbar { width: 4px; }
+    #doc-sidebar::-webkit-scrollbar-track { background: transparent; }
+    #doc-sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .nav-section { padding: 0.6rem 1rem 0.3rem; }
+    .nav-section-title { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); padding: 0.5rem 0.5rem 0.25rem; }
+    .nav-link {
+      display: flex; align-items: center; gap: 8px;
+      padding: 0.38rem 0.5rem; border-radius: 6px;
+      text-decoration: none; font-size: 0.82rem; color: var(--muted);
+      transition: all 0.12s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .nav-link:hover { background: var(--bg); color: var(--text); }
+    .nav-link.active { background: rgba(59,130,246,0.08); color: var(--accent); font-weight: 600; }
+    .nav-link .method-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .dot-get    { background: var(--green); }
+    .dot-post   { background: var(--blue); }
+    .dot-put    { background: var(--amber); }
+    .dot-delete { background: var(--red); }
+
+    /* ── Main content ──────────────────────────────────── */
+    #doc-content { flex: 1; min-width: 0; padding: 2rem 2.5rem 4rem; max-width: 860px; }
+
+    /* ── Sections ──────────────────────────────────────── */
+    .doc-section { margin-bottom: 3rem; scroll-margin-top: 78px; }
+    .doc-section h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.75rem; padding-bottom: 0.75rem; border-bottom: 2px solid var(--border); }
+    .doc-section h3 { font-size: 1rem; font-weight: 600; margin: 1.5rem 0 0.5rem; color: var(--text); }
+    .doc-section p, .doc-section li { font-size: 0.9rem; color: #334155; line-height: 1.65; }
+    .doc-section ul { padding-left: 1.25rem; margin: 0.5rem 0; }
+    .doc-section li { margin-bottom: 0.25rem; }
+
+    /* ── Endpoint card ─────────────────────────────────── */
+    .endpoint-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 2rem;
+      overflow: hidden;
+      scroll-margin-top: 78px;
+    }
+    .endpoint-head {
+      padding: 1rem 1.25rem;
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    .endpoint-path { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 500; color: var(--text); }
+    .endpoint-summary { font-size: 0.82rem; color: var(--muted); margin-left: auto; text-align: right; }
+    .endpoint-body { padding: 1.25rem; }
+    .endpoint-desc { font-size: 0.88rem; color: #334155; line-height: 1.6; margin-bottom: 1rem; }
+
+    /* ── Method badges ─────────────────────────────────── */
+    .badge {
+      font-size: 0.72rem; font-weight: 700; padding: 3px 9px;
+      border-radius: 5px; text-transform: uppercase; letter-spacing: 0.5px;
+      font-family: 'JetBrains Mono', monospace; flex-shrink: 0;
+    }
+    .badge-get    { background: rgba(16,185,129,0.12); color: #059669; }
+    .badge-post   { background: rgba(59,130,246,0.12); color: #2563eb; }
+    .badge-put    { background: rgba(245,158,11,0.12); color: #d97706; }
+    .badge-delete { background: rgba(239,68,68,0.12);  color: #dc2626; }
+
+    /* ── Auth requirement ──────────────────────────────── */
+    .auth-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.75rem; font-weight: 600; padding: 3px 10px;
+      border-radius: 99px; margin-bottom: 1rem;
+    }
+    .auth-none  { background: rgba(16,185,129,0.1); color: #059669; }
+    .auth-user  { background: rgba(59,130,246,0.1); color: #2563eb; }
+    .auth-admin { background: rgba(239,68,68,0.1);  color: #dc2626; }
+
+    /* ── Parameter / schema tables ─────────────────────── */
+    .param-label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin: 1rem 0 0.4rem; }
+    .param-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; margin-bottom: 0.75rem; }
+    .param-table th { background: #f1f5f9; padding: 0.45rem 0.75rem; text-align: left; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+    .param-table td { padding: 0.5rem 0.75rem; border-top: 1px solid var(--border); vertical-align: top; }
+    .param-name { font-family: 'JetBrains Mono', monospace; font-weight: 500; color: #0f172a; font-size: 0.82rem; }
+    .param-type { color: var(--purple); font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; }
+    .req-badge  { font-size: 0.65rem; font-weight: 700; padding: 1px 5px; border-radius: 3px; }
+    .req  { background: rgba(239,68,68,0.1);  color: #dc2626; }
+    .opt  { background: rgba(100,116,139,0.1); color: #475569; }
+
+    /* ── Code blocks ───────────────────────────────────── */
+    .code-block { margin: 0.5rem 0 1rem; border-radius: 8px; overflow: hidden; border: 1px solid #30363d; }
+    .code-header {
+      background: #1c2128; padding: 0.4rem 0.85rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .code-lang { font-size: 0.72rem; color: #8b949e; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+    .copy-btn {
+      font-size: 0.72rem; padding: 2px 10px; border: 1px solid #30363d; border-radius: 4px;
+      background: transparent; color: #8b949e; cursor: pointer; transition: all 0.15s;
+    }
+    .copy-btn:hover { background: #30363d; color: white; }
+    .code-block pre { margin: 0 !important; border-radius: 0 !important; font-size: 0.82rem !important; line-height: 1.5 !important; }
+    .code-block code { font-family: 'JetBrains Mono', monospace !important; }
+
+    /* ── Error table ───────────────────────────────────── */
+    .error-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; margin-top: 0.4rem; }
+    .error-table td { padding: 0.4rem 0.75rem; border-top: 1px solid var(--border); }
+    .error-table td:first-child { font-family: 'JetBrains Mono', monospace; font-weight: 700; width: 60px; }
+    .e400 { color: #d97706; } .e401 { color: #dc2626; } .e403 { color: #dc2626; }
+    .e404 { color: #7c3aed; } .e409 { color: #0891b2; } .e422 { color: #475569; }
+
+    /* ── Overview boxes ────────────────────────────────── */
+    .info-box { background: rgba(59,130,246,0.06); border: 1px solid rgba(59,130,246,0.2); border-radius: 8px; padding: 0.875rem 1rem; margin: 0.75rem 0; font-size: 0.87rem; color: #1e40af; }
+    .info-box i { margin-right: 6px; }
+    .base-url-box { background: var(--code-bg); border-radius: 8px; padding: 0.75rem 1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; color: #e2e8f0; margin: 0.75rem 0; }
+
+    /* ── Divider ───────────────────────────────────────── */
+    hr.section-divider { border: none; border-top: 1px solid var(--border); margin: 2.5rem 0; }
+
+    /* ── Responsive ────────────────────────────────────── */
+    @media (max-width: 900px) {
+      #doc-layout { flex-direction: column; }
+      #doc-sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); }
+      .nav-section { display: inline-block; }
+      #doc-sidebar nav { display: flex; flex-wrap: wrap; padding: 0.5rem; }
+      #doc-content { padding: 1.25rem 1rem 3rem; }
+      .endpoint-summary { display: none; }
+    }
+    @media (max-width: 480px) {
+      #doc-header { padding: 0 1rem; }
+      .header-links a span { display: none; }
+      .doc-brand .version { display: none; }
+      .endpoint-head { gap: 8px; }
+    }
+    @supports (padding: env(safe-area-inset-top)) {
+      #doc-header { padding-top: env(safe-area-inset-top); height: calc(58px + env(safe-area-inset-top)); }
+      #doc-sidebar { top: calc(58px + env(safe-area-inset-top)); height: calc(100vh - 58px - env(safe-area-inset-top)); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════ Header ══════════════════════════════════════════════════════════ -->
+<header id="doc-header">
+  <div class="doc-brand">
+    <i class="fas fa-bolt"></i>
+    EnergyTrack API Reference
+    <span class="version">v1.0.0</span>
+  </div>
+  <div class="header-links">
+    <a href="/"><i class="fas fa-gauge-high"></i><span>Dashboard</span></a>
+    <a href="/docs" target="_blank"><i class="fas fa-flask"></i><span>Swagger UI</span></a>
+    <a href="/redoc" target="_blank"><i class="fas fa-book-open"></i><span>ReDoc</span></a>
+  </div>
+</header>
+
+<div id="doc-layout">
+
+<!-- ═══════ Sidebar ═════════════════════════════════════════════════════════ -->
+<nav id="doc-sidebar">
+  <div class="nav-section">
+    <div class="nav-section-title">Getting Started</div>
+    <a class="nav-link active" href="#overview"><i class="fas fa-circle-info" style="width:14px"></i> Overview</a>
+    <a class="nav-link" href="#authentication-guide"><i class="fas fa-key" style="width:14px"></i> Authentication</a>
+    <a class="nav-link" href="#errors"><i class="fas fa-triangle-exclamation" style="width:14px"></i> Error Reference</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-title">Auth Endpoints</div>
+    <a class="nav-link" href="#ep-login"><span class="method-dot dot-post"></span> POST &nbsp;/auth/login</a>
+    <a class="nav-link" href="#ep-me"><span class="method-dot dot-get"></span> GET &nbsp;&nbsp;/auth/me</a>
+    <a class="nav-link" href="#ep-change-pw"><span class="method-dot dot-post"></span> POST &nbsp;/auth/change-password</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-title">User Management</div>
+    <a class="nav-link" href="#ep-users-list"><span class="method-dot dot-get"></span> GET &nbsp;&nbsp;/users</a>
+    <a class="nav-link" href="#ep-users-create"><span class="method-dot dot-post"></span> POST &nbsp;/users</a>
+    <a class="nav-link" href="#ep-users-update"><span class="method-dot dot-put"></span> PUT &nbsp;&nbsp;/users/{id}</a>
+    <a class="nav-link" href="#ep-users-delete"><span class="method-dot dot-delete"></span> DELETE /users/{id}</a>
+    <a class="nav-link" href="#ep-users-reset"><span class="method-dot dot-post"></span> POST &nbsp;/users/{id}/reset-password</a>
+  </div>
+  <div class="nav-section">
+    <div class="nav-section-title">Electricity Data</div>
+    <a class="nav-link" href="#ep-sim-users"><span class="method-dot dot-get"></span> GET &nbsp;&nbsp;/electricity/sim-users</a>
+    <a class="nav-link" href="#ep-latest"><span class="method-dot dot-get"></span> GET &nbsp;&nbsp;/electricity/latest</a>
+    <a class="nav-link" href="#ep-summary"><span class="method-dot dot-get"></span> GET &nbsp;&nbsp;/electricity/summary</a>
+    <a class="nav-link" href="#ep-timeseries"><span class="method-dot dot-get"></span> GET &nbsp;&nbsp;/electricity/timeseries</a>
+    <a class="nav-link" href="#ep-hourly"><span class="method-dot dot-get"></span> GET &nbsp;&nbsp;/electricity/hourly</a>
+    <a class="nav-link" href="#ep-dashboard"><span class="method-dot dot-get"></span> GET &nbsp;&nbsp;/electricity/dashboard</a>
+  </div>
+</nav>
+
+<!-- ═══════ Content ══════════════════════════════════════════════════════════ -->
+<main id="doc-content">
+
+  <!-- ── Overview ───────────────────────────────────────────────────────── -->
+  <section class="doc-section" id="overview">
+    <h2>Overview</h2>
+    <p>The <strong>EnergyTrack REST API</strong> provides time-series electricity usage data for 10 simulated households and role-based web-application user management. All data is stored in a local SQLite database and updated every 5 minutes by the data generator.</p>
+
+    <h3>Base URL</h3>
+    <div class="base-url-box">http://localhost:8000</div>
+
+    <h3>Content Type</h3>
+    <p>All request and response bodies use <code>application/json</code>. Include the header on POST and PUT requests:</p>
+    <div class="base-url-box">Content-Type: application/json</div>
+
+    <h3>Interactive Explorers</h3>
+    <ul>
+      <li><a href="/docs" target="_blank"><strong>Swagger UI</strong></a> — try every endpoint directly in your browser with a built-in form.</li>
+      <li><a href="/redoc" target="_blank"><strong>ReDoc</strong></a> — clean read-only reference generated from the OpenAPI spec.</li>
+    </ul>
+  </section>
+
+  <!-- ── Authentication guide ───────────────────────────────────────────── -->
+  <section class="doc-section" id="authentication-guide">
+    <h2>Authentication</h2>
+    <p>Protected endpoints require a <strong>Bearer JWT token</strong> in the <code>Authorization</code> header. Tokens are issued by <code>POST /api/auth/login</code> and expire after <strong>8 hours</strong>.</p>
+
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">HTTP Header</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-http">Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...</code></pre>
+    </div>
+
+    <h3>Roles</h3>
+    <table class="param-table">
+      <thead><tr><th>Role</th><th>Permissions</th></tr></thead>
+      <tbody>
+        <tr><td><span class="param-name">admin</span></td><td>Full access — electricity data reads + user management CRUD</td></tr>
+        <tr><td><span class="param-name">user</span></td><td>Read-only access to all electricity data endpoints</td></tr>
+      </tbody>
+    </table>
+
+    <div class="info-box"><i class="fas fa-circle-info"></i> The default admin account created on first startup is <strong>username: admin</strong> / <strong>password: admin123</strong>. Change this immediately in production.</div>
+
+    <h3>Quick Start</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">bash — get a token</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-bash">curl -s -X POST http://localhost:8000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username": "admin", "password": "admin123"}' \
+  | python -m json.tool</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">bash — use the token</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-bash">TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+
+curl http://localhost:8000/api/electricity/latest \
+  -H "Authorization: Bearer $TOKEN"</code></pre>
+    </div>
+  </section>
+
+  <hr class="section-divider" />
+
+  <!-- ════════════════════ AUTH ENDPOINTS ════════════════════ -->
+  <h2 style="font-size:1.1rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:1.25rem">Authentication</h2>
+
+  <!-- POST /api/auth/login -->
+  <div class="endpoint-card" id="ep-login">
+    <div class="endpoint-head">
+      <span class="badge badge-post">POST</span>
+      <code class="endpoint-path">/api/auth/login</code>
+      <span class="endpoint-summary">Obtain a JWT access token</span>
+    </div>
+    <div class="endpoint-body">
+      <span class="auth-pill auth-none"><i class="fas fa-lock-open"></i> No authentication required</span>
+      <p class="endpoint-desc">Authenticate with a username and password. Returns a signed JWT Bearer token (valid 8 h) and basic user information.</p>
+
+      <div class="param-label">Request Body</div>
+      <table class="param-table">
+        <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><span class="param-name">username</span></td><td><span class="param-type">string</span></td><td><span class="req-badge req">required</span></td><td>Account username</td></tr>
+          <tr><td><span class="param-name">password</span></td><td><span class="param-type">string</span></td><td><span class="req-badge req">required</span></td><td>Account password</td></tr>
+        </tbody>
+      </table>
+
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">json — request</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code class="language-json">{
+  "username": "admin",
+  "password": "admin123"
+}</code></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash — curl</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code class="language-bash">curl -X POST http://localhost:8000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username": "admin", "password": "admin123"}'</code></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">json — 200 response</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code class="language-json">{
+  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIn0.abc",
+  "token_type": "bearer",
+  "user": {
+    "id": 1,
+    "username": "admin",
+    "email": "admin@electricity.local",
+    "role": "admin"
+  }
+}</code></pre>
+      </div>
+
+      <div class="param-label">Error Responses</div>
+      <table class="error-table">
+        <tr><td class="e401">401</td><td>Invalid username or password</td></tr>
+        <tr><td class="e403">403</td><td>Account is disabled</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- GET /api/auth/me -->
+  <div class="endpoint-card" id="ep-me">
+    <div class="endpoint-head">
+      <span class="badge badge-get">GET</span>
+      <code class="endpoint-path">/api/auth/me</code>
+      <span class="endpoint-summary">Current user profile</span>
+    </div>
+    <div class="endpoint-body">
+      <span class="auth-pill auth-user"><i class="fas fa-lock"></i> Bearer token required</span>
+      <p class="endpoint-desc">Return the profile of the user identified by the supplied JWT token.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash — curl</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code class="language-bash">curl http://localhost:8000/api/auth/me \
+  -H "Authorization: Bearer $TOKEN"</code></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">json — 200 response</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code class="language-json">{
+  "id": 1,
+  "username": "admin",
+  "email": "admin@electricity.local",
+  "role": "admin",
+  "created_at": "2026-05-16T10:00:00"
+}</code></pre>
+      </div>
+      <div class="param-label">Error Responses</div>
+      <table class="error-table">
+        <tr><td class="e401">401</td><td>Missing, invalid, or expired token</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- POST /api/auth/change-password -->
+  <div class="endpoint-card" id="ep-change-pw">
+    <div class="endpoint-head">
+      <span class="badge badge-post">POST</span>
+      <code class="endpoint-path">/api/auth/change-password</code>
+      <span class="endpoint-summary">Change own password</span>
+    </div>
+    <div class="endpoint-body">
+      <span class="auth-pill auth-user"><i class="fas fa-lock"></i> Bearer token required</span>
+      <p class="endpoint-desc">Verify the current password and replace it with a new one (minimum 6 characters). Returns <code>204 No Content</code> on success.</p>
+      <div class="param-label">Request Body</div>
+      <table class="param-table">
+        <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><span class="param-name">current_password</span></td><td><span class="param-type">string</span></td><td><span class="req-badge req">required</span></td><td>Existing password for verification</td></tr>
+          <tr><td><span class="param-name">new_password</span></td><td><span class="param-type">string</span></td><td><span class="req-badge req">required</span></td><td>New password (min 6 chars)</td></tr>
+        </tbody>
+      </table>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash — curl</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code class="language-bash">curl -X POST http://localhost:8000/api/auth/change-password \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"current_password": "admin123", "new_password": "n3wSecure!"}'</code></pre>
+      </div>
+      <div class="param-label">Error Responses</div>
+      <table class="error-table">
+        <tr><td class="e400">400</td><td>Current password is incorrect</td></tr>
+        <tr><td class="e400">400</td><td>New password must be at least 6 characters</td></tr>
+        <tr><td class="e401">401</td><td>Not authenticated</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <hr class="section-divider" />
+
+  <!-- ════════════════════ USER MANAGEMENT ═══════════════════ -->
+  <h2 style="font-size:1.1rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:1.25rem">User Management <span style="font-size:.75rem;background:rgba(239,68,68,.1);color:#dc2626;padding:2px 8px;border-radius:99px;margin-left:8px">Admin Only</span></h2>
+
+  <!-- GET /api/users -->
+  <div class="endpoint-card" id="ep-users-list">
+    <div class="endpoint-head">
+      <span class="badge badge-get">GET</span>
+      <code class="endpoint-path">/api/users</code>
+      <span class="endpoint-summary">List all web-app users</span>
+    </div>
+    <div class="endpoint-body">
+      <span class="auth-pill auth-admin"><i class="fas fa-shield-halved"></i> Admin role required</span>
+      <p class="endpoint-desc">Return every registered web-application user (not the electricity simulation users) ordered by ID.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash — curl</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code class="language-bash">curl http://localhost:8000/api/users \
+  -H "Authorization: Bearer $TOKEN"</code></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">json — 200 response</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code class="language-json">[
+  {
+    "id": 1,
+    "username": "admin",
+    "email": "admin@electricity.local",
+    "role": "admin",
+    "is_active": true,
+    "created_at": "2026-05-16T10:00:00",
+    "updated_at": "2026-05-16T10:00:00"
+  },
+  {
+    "id": 2,
+    "username": "jane_doe",
+    "email": "jane@example.com",
+    "role": "user",
+    "is_active": true,
+    "created_at": "2026-05-16T11:30:00",
+    "updated_at": "2026-05-16T11:30:00"
+  }
+]</code></pre>
+      </div>
+      <div class="param-label">Error Responses</div>
+      <table class="error-table">
+        <tr><td class="e401">401</td><td>Not authenticated</td></tr>
+        <tr><td class="e403">403</td><td>Admin role required</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- POST /api/users -->
+  <div class="endpoint-card" id="ep-users-create">
+    <div class="endpoint-head">
+      <span class="badge badge-post">POST</span>
+      <code class="endpoint-path">/api/users</code>
+      <span class="endpoint-summary">Create a new user</span>
+    </div>
+    <div class="endpoint-body">
+      <span class="auth-pill auth-admin"><i class="fas fa-shield-halved"></i> Admin role required</span>
+      <p class="endpoint-desc">Create a new web-application user. Returns <code>201 Created</code> with the newly created user object.</p>
+      <div class="param-label">Request Body</div>
+      <table class="param-table">
+        <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><span class="param-name">username</span></td><td><span class="param-type">string</span></td><td><span class="req-badge req">required</span></td><td>Unique username (min 3 chars)</td></tr>
+          <tr><td><span class="param-name">email</span></td><td><span class="param-type">string (email)</span></td><td><span class="req-badge req">required</span></td><td>Valid email address</td></tr>
+          <tr><td><span class="param-name">password</span></td><td><span class="param-type">string</span></td><td><span class="req-badge req">required</span></td><td>Password (min 6 chars)</td></tr>
+          <tr><td><span class="param-name">role</span></td><td><span class="param-type">"admin" | "user"</span></td><td><span class="req-badge opt">optional</span></td><td>Default: <code>"user"</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash — curl</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code class="language-bash">curl -X POST http://localhost:8000/api/users \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "jane_doe",
+    "email": "jane@example.com",
+    "password": "s3cur3pass",
+    "role": "user"
+  }'</code></pre>
+      </div>
+      <div class="param-label">Error Responses</div>
+      <table class="error-table">
+        <tr><td class="e400">400</td><td>Password must be at least 6 characters</td></tr>
+        <tr><td class="e403">403</td><td>Admin role required</td></tr>
+        <tr><td class="e409">409</td><td>Username already exists</td></tr>
+        <tr><td class="e422">422</td><td>Validation error (invalid email, missing field, etc.)</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- PUT /api/users/{user_id} -->
+  <div class="endpoint-card" id="ep-users-update">
+    <div class="endpoint-head">
+      <span class="badge badge-put">PUT</span>
+      <code class="endpoint-path">/api/users/{user_id}</code>
+      <span class="endpoint-summary">Update a user</span>
+    </div>
+    <div class="endpoint-body">
+      <span class="auth-pill auth-admin"><i class="fas fa-shield-halved"></i> Admin role required</span>
+      <p class="endpoint-desc">Update a user's email, role, or active status. All body fields are optional — include only what you want to change.</p>
+      <div class="param-label">Path Parameters</div>
+      <table class="param-table">
+        <thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody><tr><td><span class="param-name">user_id</span></td><td><span class="param-type">integer</span></td><td>ID of the user to update</td></tr></tbody>
+      </table>
+      <div class="param-label">Request Body (all optional)</div>
+      <table class="param-table">
+        <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><span class="param-name">email</span></td><td><span class="param-type">string (email)</span></td><td>New email address</td></tr>
+          <tr><td><span class="param-name">role</span></td><td><span class="param-type">"admin" | "user"</span></td><td>New role</td></tr>
+          <tr><td><span class="param-name">is_active</span></td><td><span class="param-type">boolean</span></td><td>Enable (<code>true</code>) or disable (<code>false</code>) the account</td></tr>
+        </tbody>
+      </table>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash — promote to admin</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code class="language-bash">curl -X PUT http://localhost:8000/api/users/2 \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"role": "admin"}'</code></pre>
+      </div>
+      <div class="param-label">Error Responses</div>
+      <table class="error-table">
+        <tr><td class="e400">400</td><td>Cannot demote or deactivate the last active admin</td></tr>
+        <tr><td class="e403">403</td><td>Admin role required</td></tr>
+        <tr><td class="e404">404</td><td>User not found</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- DELETE /api/users/{user_id} -->
+  <div class="endpoint-card" id="ep-users-delete">
+    <div class="endpoint-head">
+      <span class="badge badge-delete">DELETE</span>
+      <code class="endpoint-path">/api/users/{user_id}</code>
+      <span class="endpoint-summary">Delete a user</span>
+    </div>
+    <div class="endpoint-body">
+      <span class="auth-pill auth-admin"><i class="fas fa-shield-halved"></i> Admin role required</span>
+      <p class="endpoint-desc">Permanently delete a user. Returns <code>204 No Content</code>. You cannot delete your own account or the last remaining admin.</p>
+      <div class="param-label">Path Parameters</div>
+      <table class="param-table">
+        <thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody><tr><td><span class="param-name">user_id</span></td><td><span class="param-type">integer</span></td><td>ID of the user to delete</td></tr></tbody>
+      </table>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash — curl</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code class="language-bash">curl -X DELETE http://localhost:8000/api/users/2 \
+  -H "Authorization: Bearer $TOKEN"</code></pre>
+      </div>
+      <div class="param-label">Error Responses</div>
+      <table class="error-table">
+        <tr><td class="e400">400</td><td>Cannot delete your own account</td></tr>
+        <tr><td class="e400">400</td><td>Cannot delete the last admin</td></tr>
+        <tr><td class="e403">403</td><td>Admin role required</td></tr>
+        <tr><td class="e404">404</td><td>User not found</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- POST /api/users/{user_id}/reset-password -->
+  <div class="endpoint-card" id="ep-users-reset">
+    <div class="endpoint-head">
+      <span class="badge badge-post">POST</span>
+      <code class="endpoint-path">/api/users/{user_id}/reset-password</code>
+      <span class="endpoint-summary">Admin-reset any password</span>
+    </div>
+    <div class="endpoint-body">
+      <span class="auth-pill auth-admin"><i class="fas fa-shield-halved"></i> Admin role required</span>
+      <p class="endpoint-desc">Override any user's password without knowing the current one. Returns <code>204 No Content</code>.</p>
+      <div class="param-label">Request Body</div>
+      <table class="param-table">
+        <thead><tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+        <tbody><tr><td><span class="param-name">new_password</span></td><td><span class="param-type">string</span></td><td><span class="req-badge req">required</span></td><td>New password (min 6 chars)</td></tr></tbody>
+      </table>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash — curl</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code class="language-bash">curl -X POST http://localhost:8000/api/users/2/reset-password \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"new_password": "resetpass1"}'</code></pre>
+      </div>
+      <div class="param-label">Error Responses</div>
+      <table class="error-table">
+        <tr><td class="e400">400</td><td>Password must be at least 6 characters</td></tr>
+        <tr><td class="e403">403</td><td>Admin role required</td></tr>
+        <tr><td class="e404">404</td><td>User not found</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <hr class="section-divider" />
+
+  <!-- ════════════════════ ELECTRICITY DATA ══════════════════ -->
+  <h2 style="font-size:1.1rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:1.25rem">Electricity Data <span style="font-size:.75rem;background:rgba(59,130,246,.1);color:#2563eb;padding:2px 8px;border-radius:99px;margin-left:8px">Any Authenticated User</span></h2>
+
+  <!-- GET /api/electricity/sim-users -->
+  <div class="endpoint-card" id="ep-sim-users">
+    <div class="endpoint-head">
+      <span class="badge badge-get">GET</span>
+      <code class="endpoint-path">/api/electricity/sim-users</code>
+      <span class="endpoint-summary">List simulation user profiles</span>
+    </div>
+    <div class="endpoint-body">
+      <span class="auth-pill auth-user"><i class="fas fa-lock"></i> Bearer token required</span>
+      <p class="endpoint-desc">Return the 10 simulated household user profiles. Use the <code>user_id</code> field as the <code>sim_user_id</code> parameter on other electricity endpoints.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash — curl</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code class="language-bash">curl http://localhost:8000/api/electricity/sim-users \
+  -H "Authorization: Bearer $TOKEN"</code></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">json — 200 response (excerpt)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code class="language-json">[
+  {
+    "user_id": 1,
+    "username": "alice_chen",
+    "display_name": "Alice Chen",
+    "location": "New York, NY",
+    "profile_type": "early_bird",
+    "baseline_kwh": 0.85
+  },
+  {
+    "user_id": 2,
+    "username": "bob_martin",
+    "display_name": "Bob Martin",
+    "location": "Los Angeles, CA",
+    "profile_type": "night_owl",
+    "baseline_kwh": 1.1
+  }
+]</code></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- GET /api/electricity/latest -->
+  <div class="endpoint-card" id="ep-latest">
+    <div class="endpoint-head">
+      <span class="badge badge-get">GET</span>
+      <code class="endpoint-path">/api/electricity/latest</code>
+      <span class="endpoint-summary">Most recent reading per user</span>
+    </div>
+    <div class="endpoint-body">
+      <span class="auth-pill auth-user"><i class="fas fa-lock"></i> Bearer token required</span>
+      <p class="endpoint-desc">Return the single most-recent electricity reading for each of the 10 simulation users. Refreshes automatically every 5 minutes as new data arrives from the generator.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">json — 200 response (excerpt)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code class="language-json">[
+  {
+    "user_id": 1,
+    "display_name": "Alice Chen",
+    "location": "New York, NY",
+    "profile_type": "early_bird",
+    "timestamp": "2026-05-16T14:35:00Z",
+    "usage_kwh": 0.0948,
+    "power_kw": 1.1376
+  }
+]</code></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- GET /api/electricity/summary -->
+  <div class="endpoint-card" id="ep-summary">
+    <div class="endpoint-head">
+      <span class="badge badge-get">GET</span>
+      <code class="endpoint-path">/api/electricity/summary</code>
+      <span class="endpoint-summary">All-time stats per user</span>
+    </div>
+    <div class="endpoint-body">
+      <span class="auth-pill auth-user"><i class="fas fa-lock"></i> Bearer token required</span>
+      <p class="endpoint-desc">Return totals, averages, and peaks across all stored readings for every simulation user, ordered by <code>total_kwh</code> descending (highest consumer first).</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">json — 200 response (one item)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code class="language-json">[
+  {
+    "user_id": 4,
+    "display_name": "David Lee",
+    "profile_type": "large_household",
+    "total_readings": 312,
+    "total_kwh": 76.432,
+    "avg_power_kw": 2.9374,
+    "peak_power_kw": 3.9036,
+    "first_reading": "2026-05-16T10:35:00Z",
+    "last_reading":  "2026-05-16T14:35:00Z"
+  }
+]</code></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- GET /api/electricity/timeseries -->
+  <div class="endpoint-card" id="ep-timeseries">
+    <div class="endpoint-head">
+      <span class="badge badge-get">GET</span>
+      <code class="endpoint-path">/api/electricity/timeseries</code>
+      <span class="endpoint-summary">5-minute time-series for one user</span>
+    </div>
+    <div class="endpoint-body">
+      <span class="auth-pill auth-user"><i class="fas fa-lock"></i> Bearer token required</span>
+      <p class="endpoint-desc">Return every 5-minute reading for the specified simulation user over the last <code>hours</code> hours, ordered oldest → newest. Use this to power line charts.</p>
+      <div class="param-label">Query Parameters</div>
+      <table class="param-table">
+        <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><span class="param-name">sim_user_id</span></td><td><span class="param-type">integer</span></td><td><span class="req-badge req">required</span></td><td>Simulation user ID (1–10)</td></tr>
+          <tr><td><span class="param-name">hours</span></td><td><span class="param-type">integer</span></td><td><span class="req-badge opt">optional</span></td><td>One of <code>1, 6, 12, 24, 48</code>. Default: <code>24</code></td></tr>
+        </tbody>
+      </table>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash — last 6 hours for Alice Chen</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code class="language-bash">curl "http://localhost:8000/api/electricity/timeseries?sim_user_id=1&hours=6" \
+  -H "Authorization: Bearer $TOKEN"</code></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">json — 200 response (excerpt)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code class="language-json">[
+  {
+    "timestamp": "2026-05-16T08:35:00Z",
+    "usage_kwh": 0.1823,
+    "power_kw": 2.1876
+  },
+  {
+    "timestamp": "2026-05-16T08:40:00Z",
+    "usage_kwh": 0.1644,
+    "power_kw": 1.9728
+  }
+]</code></pre>
+      </div>
+      <div class="param-label">Error Responses</div>
+      <table class="error-table">
+        <tr><td class="e400">400</td><td>hours must be 1, 6, 12, 24, or 48</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- GET /api/electricity/hourly -->
+  <div class="endpoint-card" id="ep-hourly">
+    <div class="endpoint-head">
+      <span class="badge badge-get">GET</span>
+      <code class="endpoint-path">/api/electricity/hourly</code>
+      <span class="endpoint-summary">Hourly kWh totals for today</span>
+    </div>
+    <div class="endpoint-body">
+      <span class="auth-pill auth-user"><i class="fas fa-lock"></i> Bearer token required</span>
+      <p class="endpoint-desc">Return a fixed 24-element array (hours 00–23) of total kWh consumed per hour today. Hours with no data are included with <code>total_kwh: 0</code> and <code>readings: 0</code>.</p>
+      <div class="param-label">Query Parameters</div>
+      <table class="param-table">
+        <thead><tr><th>Parameter</th><th>Type</th><th>Required</th><th>Description</th></tr></thead>
+        <tbody><tr><td><span class="param-name">sim_user_id</span></td><td><span class="param-type">integer</span></td><td><span class="req-badge req">required</span></td><td>Simulation user ID (1–10)</td></tr></tbody>
+      </table>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash — curl</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code class="language-bash">curl "http://localhost:8000/api/electricity/hourly?sim_user_id=1" \
+  -H "Authorization: Bearer $TOKEN"</code></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">json — 200 response (first 3 hours)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code class="language-json">[
+  { "hour": 0,  "total_kwh": 0.0,    "readings": 0  },
+  { "hour": 1,  "total_kwh": 0.0,    "readings": 0  },
+  { "hour": 10, "total_kwh": 0.8754, "readings": 12 },
+  { "hour": 11, "total_kwh": 0.9342, "readings": 12 }
+]</code></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- GET /api/electricity/dashboard -->
+  <div class="endpoint-card" id="ep-dashboard">
+    <div class="endpoint-head">
+      <span class="badge badge-get">GET</span>
+      <code class="endpoint-path">/api/electricity/dashboard</code>
+      <span class="endpoint-summary">Dashboard KPIs and chart data</span>
+    </div>
+    <div class="endpoint-body">
+      <span class="auth-pill auth-user"><i class="fas fa-lock"></i> Bearer token required</span>
+      <p class="endpoint-desc">Return everything the dashboard needs in a single request: four KPI values, the 2-hour system power trend (all users summed per 5-minute slot), and today's kWh breakdown per user.</p>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">bash — curl</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code class="language-bash">curl http://localhost:8000/api/electricity/dashboard \
+  -H "Authorization: Bearer $TOKEN"</code></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><span class="code-lang">json — 200 response</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+        <pre><code class="language-json">{
+  "kpis": {
+    "total_kwh_today": 22.409,
+    "current_total_power_kw": 8.5432,
+    "peak_user": {
+      "name": "David Lee",
+      "power_kw": 2.8044
+    },
+    "total_readings_today": 260
+  },
+  "system_power_trend": [
+    { "timestamp": "2026-05-16T12:30:00Z", "total_power_kw": 8.4122 },
+    { "timestamp": "2026-05-16T12:35:00Z", "total_power_kw": 8.5432 }
+  ],
+  "user_consumption_today": [
+    { "name": "David Lee",   "total_kwh": 6.364 },
+    { "name": "Grace Kim",   "total_kwh": 4.313 },
+    { "name": "Henry Brown", "total_kwh": 3.715 }
+  ]
+}</code></pre>
+      </div>
+    </div>
+  </div>
+
+  <hr class="section-divider" />
+
+  <!-- ── Error Reference ─────────────────────────────────────────────────── -->
+  <section class="doc-section" id="errors">
+    <h2>Error Reference</h2>
+    <p>All error responses use a consistent JSON envelope:</p>
+    <div class="code-block">
+      <div class="code-header"><span class="code-lang">json — error shape</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre><code class="language-json">{
+  "detail": "Human-readable error message"
+}</code></pre>
+    </div>
+
+    <h3>HTTP Status Codes</h3>
+    <table class="param-table" style="margin-top:.5rem">
+      <thead><tr><th>Code</th><th>Meaning</th><th>Common Causes</th></tr></thead>
+      <tbody>
+        <tr><td><span class="param-name e400">400</span></td><td>Bad Request</td><td>Password too short, cannot remove last admin</td></tr>
+        <tr><td><span class="param-name e401">401</span></td><td>Unauthorized</td><td>No token, expired token, wrong credentials</td></tr>
+        <tr><td><span class="param-name e403">403</span></td><td>Forbidden</td><td>Authenticated but insufficient role (admin required)</td></tr>
+        <tr><td><span class="param-name e404">404</span></td><td>Not Found</td><td>User ID does not exist</td></tr>
+        <tr><td><span class="param-name e409">409</span></td><td>Conflict</td><td>Username already taken</td></tr>
+        <tr><td><span class="param-name e422">422</span></td><td>Validation Error</td><td>Invalid email format, missing required field, wrong type</td></tr>
+      </tbody>
+    </table>
+
+    <div class="info-box" style="margin-top:1rem"><i class="fas fa-circle-info"></i> Validation errors (422) return a more detailed array in <code>detail</code> describing each failing field — standard FastAPI / Pydantic format.</div>
+  </section>
+
+</main><!-- /doc-content -->
+</div><!-- /doc-layout -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+  // ── Syntax highlighting ──────────────────────────────────
+  hljs.highlightAll();
+
+  // ── Copy to clipboard ────────────────────────────────────
+  function copyCode(btn) {
+    const code = btn.closest('.code-block').querySelector('code');
+    navigator.clipboard.writeText(code.textContent.trim()).then(() => {
+      const prev = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.style.color = '#10b981';
+      setTimeout(() => { btn.textContent = prev; btn.style.color = ''; }, 2000);
+    }).catch(() => {
+      // Fallback for older browsers
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+      document.execCommand('copy');
+      window.getSelection().removeAllRanges();
+    });
+  }
+
+  // ── Active nav highlight on scroll ──────────────────────
+  const allSections = document.querySelectorAll('.doc-section, .endpoint-card');
+  const allNavLinks = document.querySelectorAll('.nav-link[href^="#"]');
+
+  function updateActiveNav() {
+    const scrollY = window.scrollY + 100;
+    let current = null;
+    allSections.forEach(sec => {
+      if (sec.offsetTop <= scrollY) current = sec.id;
+    });
+    allNavLinks.forEach(link => {
+      link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+    });
+  }
+
+  window.addEventListener('scroll', updateActiveNav, { passive: true });
+  updateActiveNav();
+
+  // ── Smooth scroll for nav links ──────────────────────────
+  allNavLinks.forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>EnergyTrack — Electricity Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════ LOGIN PAGE ════════════════════════════ -->
+<div id="login-page">
+  <div class="login-card">
+    <div class="login-logo">
+      <i class="fas fa-bolt"></i>
+      <h1>EnergyTrack</h1>
+    </div>
+    <p style="color:#64748b;font-size:.9rem;margin-bottom:1.5rem">Sign in to your dashboard</p>
+    <form id="login-form">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="login-username" placeholder="admin" autocomplete="username" required />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" required />
+      </div>
+      <div id="login-error" class="form-error d-none"></div>
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:.5rem;padding:.65rem">
+        <i class="fas fa-sign-in-alt"></i>&nbsp; Sign In
+      </button>
+    </form>
+    <p style="text-align:center;margin-top:1.25rem;font-size:.8rem;color:#94a3b8">
+      Default: <code>admin</code> / <code>admin123</code>
+    </p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ APP SHELL ════════════════════════════ -->
+<div id="app-shell" class="d-none">
+
+  <!-- Sidebar slide-in backdrop (mobile) -->
+  <div id="sidebar-backdrop" onclick="closeSidebar()"></div>
+
+  <!-- ── Sidebar ────────────────────────────────────────────────────── -->
+  <nav id="sidebar">
+    <div class="sidebar-brand">
+      <i class="fas fa-bolt"></i>
+      <span>EnergyTrack</span>
+    </div>
+
+    <div class="sidebar-nav">
+      <ul>
+        <li class="nav-section-title">Main</li>
+        <li class="nav-item" data-page="dashboard">
+          <a href="#"><i class="fas fa-gauge-high"></i> Dashboard</a>
+        </li>
+        <li class="nav-item" data-page="monitor">
+          <a href="#"><i class="fas fa-tower-broadcast"></i> Live Monitor</a>
+        </li>
+        <li class="nav-item" data-page="analysis">
+          <a href="#"><i class="fas fa-chart-line"></i> Analysis</a>
+        </li>
+        <li class="nav-section-title admin-only" style="margin-top:.75rem">Admin</li>
+        <li class="nav-item admin-only" data-page="users">
+          <a href="#"><i class="fas fa-users-gear"></i> User Management</a>
+        </li>
+        <li class="nav-section-title" style="margin-top:.75rem">Help</li>
+        <li class="nav-item">
+          <a href="/api-docs" target="_blank" rel="noopener"><i class="fas fa-book"></i> API Reference</a>
+        </li>
+        <li class="nav-item">
+          <a href="/docs" target="_blank" rel="noopener"><i class="fas fa-flask"></i> Swagger UI</a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="user-avatar" id="sidebar-avatar">A</div>
+        <div class="user-details">
+          <div class="name" id="sidebar-username">—</div>
+          <span class="role-badge" id="sidebar-role-badge">user</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:.5rem">
+        <button class="btn btn-outline btn-sm" style="flex:1;color:#94a3b8;border-color:#1e293b" onclick="openChangePasswordModal()">
+          <i class="fas fa-key"></i> Password
+        </button>
+        <button class="btn btn-outline btn-sm" style="color:#94a3b8;border-color:#1e293b" onclick="logout()">
+          <i class="fas fa-sign-out-alt"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── Main content ───────────────────────────────────────────────── -->
+  <div id="main-content">
+
+    <!-- Top bar -->
+    <div id="topbar">
+      <div style="display:flex;align-items:center;gap:0.625rem;min-width:0">
+        <button id="hamburger" onclick="toggleSidebar()" aria-label="Toggle navigation menu">
+          <i class="fas fa-bars"></i>
+        </button>
+        <h2 id="page-title" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Dashboard</h2>
+      </div>
+      <div class="topbar-actions">
+        <span id="topbar-time" style="font-size:.82rem;color:#64748b"></span>
+      </div>
+    </div>
+
+    <!-- Pages -->
+    <div id="page-container">
+
+      <!-- ── Dashboard ──────────────────────────────────────────────── -->
+      <div id="page-dashboard" class="page">
+        <!-- KPI row -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon blue"><i class="fas fa-bolt"></i></div>
+            <div class="kpi-label">Total kWh Today</div>
+            <div class="kpi-value" id="kpi-kwh">—</div>
+            <div class="kpi-sub">all users combined</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon green"><i class="fas fa-plug"></i></div>
+            <div class="kpi-label">Current System Power</div>
+            <div class="kpi-value" id="kpi-power">—</div>
+            <div class="kpi-sub">kW live</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon orange"><i class="fas fa-trophy"></i></div>
+            <div class="kpi-label">Top Consumer (live)</div>
+            <div class="kpi-value" id="kpi-peak-name" style="font-size:1.1rem">—</div>
+            <div class="kpi-sub" id="kpi-peak-power">—</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon red"><i class="fas fa-database"></i></div>
+            <div class="kpi-label">Readings Today</div>
+            <div class="kpi-value" id="kpi-readings">—</div>
+            <div class="kpi-sub">across all users</div>
+          </div>
+        </div>
+
+        <!-- Charts row -->
+        <div class="chart-grid">
+          <div class="card">
+            <div class="card-title"><i class="fas fa-wave-square"></i>&nbsp; System Power — Last 2 Hours</div>
+            <div class="chart-wrapper"><canvas id="chart-power-trend"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><i class="fas fa-chart-bar"></i>&nbsp; kWh Consumed Today by User</div>
+            <div class="chart-wrapper"><canvas id="chart-user-consumption"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Summary table -->
+        <div class="card">
+          <div class="card-title" style="margin-bottom:1rem"><i class="fas fa-table"></i>&nbsp; All Users — Summary</div>
+          <div style="overflow-x:auto">
+            <table class="data-table" id="summary-table">
+              <thead>
+                <tr>
+                  <th>User</th><th>Profile</th><th>Total Readings</th>
+                  <th>Total kWh</th><th>Avg Power (kW)</th><th>Peak (kW)</th><th>Last Reading</th>
+                </tr>
+              </thead>
+              <tbody id="summary-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Live Monitor ────────────────────────────────────────────── -->
+      <div id="page-monitor" class="page">
+        <div class="refresh-bar">
+          <span class="refresh-dot"></span>
+          Live — auto-refreshing every 30 s &nbsp;|&nbsp;
+          <span id="monitor-last-update">never</span>
+          <button class="btn btn-outline btn-sm" onclick="loadMonitor()" style="margin-left:.5rem">
+            <i class="fas fa-rotate-right"></i> Refresh now
+          </button>
+        </div>
+
+        <!-- Current power chart -->
+        <div class="card" style="margin-bottom:1rem">
+          <div class="card-title"><i class="fas fa-bolt"></i>&nbsp; Current Power per User (kW)</div>
+          <div class="chart-wrapper chart-wrapper-monitor"><canvas id="chart-current-power"></canvas></div>
+        </div>
+
+        <!-- Latest readings table -->
+        <div class="card">
+          <div class="card-title" style="margin-bottom:1rem"><i class="fas fa-list"></i>&nbsp; Latest Readings</div>
+          <div style="overflow-x:auto">
+            <table class="data-table" id="monitor-table">
+              <thead>
+                <tr>
+                  <th>User</th><th>Location</th><th>Profile</th>
+                  <th>Last Timestamp (UTC)</th><th>Usage (kWh)</th><th>Power</th><th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="monitor-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Analysis ───────────────────────────────────────────────── -->
+      <div id="page-analysis" class="page">
+        <div class="filter-bar">
+          <label><i class="fas fa-user"></i>&nbsp; User</label>
+          <select id="analysis-user">
+            <option value="">Select a user…</option>
+          </select>
+          <label><i class="fas fa-clock"></i>&nbsp; Time range</label>
+          <select id="analysis-hours">
+            <option value="1">Last 1 hour</option>
+            <option value="6">Last 6 hours</option>
+            <option value="12">Last 12 hours</option>
+            <option value="24" selected>Last 24 hours</option>
+            <option value="48">Last 48 hours</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="loadAnalysis()">
+            <i class="fas fa-search"></i> Load
+          </button>
+        </div>
+
+        <div id="analysis-placeholder" class="empty-state card">
+          <i class="fas fa-chart-area"></i>
+          <p>Select a user above to view their detailed electricity usage charts.</p>
+        </div>
+
+        <div id="analysis-charts" class="d-none">
+          <div class="chart-grid" style="margin-bottom:1rem">
+            <div class="card">
+              <div class="card-title" id="ts-chart-title"><i class="fas fa-chart-line"></i>&nbsp; Power Over Time (kW)</div>
+              <div class="chart-wrapper"><canvas id="chart-timeseries"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-title" id="hourly-chart-title"><i class="fas fa-chart-bar"></i>&nbsp; Hourly kWh — Today</div>
+              <div class="chart-wrapper"><canvas id="chart-hourly"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── User Management (admin) ────────────────────────────────── -->
+      <div id="page-users" class="page">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
+          <button class="btn btn-primary" onclick="openUserModal()">
+            <i class="fas fa-user-plus"></i>&nbsp; Add User
+          </button>
+        </div>
+        <div class="card">
+          <div style="overflow-x:auto">
+            <table class="data-table" id="users-table">
+              <thead>
+                <tr>
+                  <th>#</th><th>Username</th><th>Email</th><th>Role</th>
+                  <th>Status</th><th>Created (UTC)</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /page-container -->
+  </div><!-- /main-content -->
+</div><!-- /app-shell -->
+
+<!-- ═══════════════════════════════ MODALS ═══════════════════════════════ -->
+
+<!-- Change Password -->
+<div class="modal-overlay" id="modal-change-password">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3><i class="fas fa-key"></i>&nbsp; Change Password</h3>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-change-password')"><i class="fas fa-times"></i></button>
+    </div>
+    <form id="change-password-form">
+      <div class="form-group">
+        <label>Current Password</label>
+        <input type="password" id="cp-current" required autocomplete="current-password" />
+      </div>
+      <div class="form-group">
+        <label>New Password</label>
+        <input type="password" id="cp-new" required autocomplete="new-password" minlength="6" />
+      </div>
+      <div id="cp-error" class="form-error d-none"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-change-password')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add / Edit User -->
+<div class="modal-overlay" id="modal-user">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="user-modal-title"><i class="fas fa-user-plus"></i>&nbsp; Add User</h3>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-user')"><i class="fas fa-times"></i></button>
+    </div>
+    <form id="user-form">
+      <input type="hidden" id="user-form-id" />
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="uf-username" required autocomplete="off" />
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="uf-email" required />
+      </div>
+      <div class="form-group" id="uf-password-group">
+        <label>Password</label>
+        <input type="password" id="uf-password" autocomplete="new-password" minlength="6" />
+        <div class="text-muted mt-1" id="uf-password-hint"></div>
+      </div>
+      <div class="form-group">
+        <label>Role</label>
+        <select id="uf-role">
+          <option value="user">User</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="form-group" id="uf-active-group" style="display:none">
+        <label><input type="checkbox" id="uf-active" style="width:auto;margin-right:8px" /> Active</label>
+      </div>
+      <div id="uf-error" class="form-error d-none"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-user')">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="uf-submit-btn">Create User</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Reset Password (admin) -->
+<div class="modal-overlay" id="modal-reset-password">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3><i class="fas fa-lock-open"></i>&nbsp; Reset Password</h3>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-reset-password')"><i class="fas fa-times"></i></button>
+    </div>
+    <form id="reset-password-form">
+      <input type="hidden" id="rp-user-id" />
+      <p style="font-size:.88rem;color:#64748b">Setting new password for: <strong id="rp-username"></strong></p>
+      <div class="form-group">
+        <label>New Password</label>
+        <input type="password" id="rp-password" required autocomplete="new-password" minlength="6" />
+      </div>
+      <div id="rp-error" class="form-error d-none"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modal-reset-password')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Reset Password</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Delete Confirm -->
+<div class="modal-overlay" id="modal-confirm-delete">
+  <div class="modal-box" style="max-width:380px">
+    <div class="modal-header">
+      <h3 style="color:#ef4444"><i class="fas fa-triangle-exclamation"></i>&nbsp; Delete User</h3>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-confirm-delete')"><i class="fas fa-times"></i></button>
+    </div>
+    <p>Are you sure you want to delete <strong id="delete-username"></strong>? This action cannot be undone.</p>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-confirm-delete')">Cancel</button>
+      <button class="btn btn-danger" id="confirm-delete-btn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
